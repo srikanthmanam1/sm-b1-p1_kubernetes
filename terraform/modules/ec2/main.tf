@@ -1,6 +1,33 @@
-resource "aws_security_group" "instance-sg" {
-  name        = "Ks Node SG"
-  description = "SG for Kubeadm Nodes"
+# Use existing VPC
+data "aws_vpc" "sm-std-vpc1" {
+  filter {
+    name   = "tag:Name"
+    values = ["sm_std_vpc1"]
+  }
+}
+
+# Use existing Internet Gateway
+data "aws_internet_gateway" "sm-std-igw1" {
+  filter {
+    name   = "tag:Name"
+    values = ["sm_std_igw1"]
+  }
+}
+
+# Use existing Route Table
+data "aws_route_table" "sm-std-pub-rt1" {
+  filter {
+    name   = "tag:Name"
+    values = ["sm_std_pub_rt1"]
+  }
+}
+
+# create sg
+resource "aws_security_group" "sm-k8s-sg" {
+  name        = "SM Ks Node SG"
+  description = "SM SG for Kubeadm Nodes"
+  //vpc_id      = aws_vpc.sm-std-vpc1.id
+  vpc_id = data.aws_vpc.sm-std-vpc1.id
 
   dynamic "ingress" {
     for_each = toset(range(length(var.inbound_from_port)))
@@ -24,13 +51,13 @@ resource "aws_security_group" "instance-sg" {
 }
 
 
-resource "aws_instance" "example" {
+resource "aws_instance" "sm-ec2-ex" {
   count = var.instance_count
 
   ami                    = var.ami_id
   instance_type          = var.instance_type
   key_name               = var.key_name
-  vpc_security_group_ids = [aws_security_group.instance-sg.id]
+  vpc_security_group_ids = [aws_security_group.sm-k8s-sg.id]
 
   user_data = <<-EOF
     #cloud-config
