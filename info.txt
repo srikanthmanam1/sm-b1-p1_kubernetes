@@ -1,0 +1,5 @@
+https://devopscube.com/setup-kubernetes-cluster-kubeadm/#what-is-kubeadm
+
+https://youtu.be/xX52dc3u2HU
+
+git clone https://github.com/techiescamp/kubeadm-scripts
